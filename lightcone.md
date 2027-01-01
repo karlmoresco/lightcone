@@ -38,11 +38,8 @@ new EEG ──> EEG encoder ──> z ──┬──> nearest of 200 photo vect
 
 ## Image side
 
-- Model: **CLIP ViT-H/14**, 1,024-length vector per photo. Matches the version that the IP-Adapter was trained with.
-- Run every photo through it once and save:
-  - `v_raw`: the original vector
-  - `v = v_raw / ||v_raw||`: the training target
-  - `avg_norm`: mean norm of `v_raw` over the training photos, needed for generation
+- **Model:** **CLIP ViT-H/14**, 1,024-length vector per photo. The IP-Adapter needs this version.
+- **Vectors:** ready-made, from `LidongYang/EEG_Image_decode` via Hugging Face, for all 16,540 training and 200 test photos. They are already scaled to length 1, and are the training target `v`.
 
 CLIP puts similar images close together because it was trained to match photos with their captions.
 
@@ -130,9 +127,10 @@ Starting points, not tuned yet:
 ## Generation
 
 1. Load Stable Diffusion 1.5 with the IP-Adapter that uses CLIP ViT-H/14.
-2. Test with a real photo's vector first to catch setup failures.
-3. Rescale the prediction: `z * avg_norm`.
-4. Generate, and show it next to the real photo.
+2. Estimate `avg_norm`, the mean length of CLIP's original vectors, by running a few hundred training photos through CLIP.
+3. Test with a real photo's vector first, `v * avg_norm`, to catch setup failures.
+4. Rescale the prediction: `z * avg_norm`.
+5. Generate, and show it next to the real photo.
 
 **Showing results honestly**
 
