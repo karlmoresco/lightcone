@@ -4,7 +4,7 @@ EEG to image.
 
 ## Overview
 
-Train an encoder that maps ~1 s of EEG to the CLIP embedding of the photo the person was seeing. Use that embedding to retrieve the photo from the 200 candidates never seen in training, and generate image with pretrained diffusion model.
+Train an encoder that maps ~0.8 s of EEG to the CLIP embedding of the photo the person was seeing. Use that embedding to retrieve the photo from the 200 candidates never seen in training, and generate image with pretrained diffusion model.
 
 ```
 TRAINING
@@ -25,8 +25,8 @@ new EEG ──> EEG encoder ──> z ──┬──> nearest of 200 photo vect
 | Object types | 1,654 | 200, none of them in training |
 | Viewings per photo | 4 | 80 |
 
-- 10 people, 63 electrodes
-- Window: 0-1000 ms starting after the photo appears, at 250 Hz, so each example is `63 × 250`.
+- 10 people, 17 electrodes
+- Window: 0-800 ms starting after the photo appears, at 100 Hz, so each example is `17 × 80`.
 - Average the 4 training viewings into one example per photo.
 - Average the 80 test viewings into one example per photo.
 
@@ -50,12 +50,12 @@ CLIP puts similar images close together because it was trained to match photos w
 
 | Step | Output shape |
 |---|---|
-| Raw EEG | 63 × 250 |
-| Cut into 10 slices of 100 ms | 10 × (63 × 25) |
-| Flatten each slice | 10 × 1,575 |
-| Linear layer | tokens: 10 × 128 |
-| Add CLS token and learned positions | 11 × 128 |
-| 3 transformer blocks | 11 × 128 |
+| Raw EEG | 17 × 80 |
+| Cut into 8 slices of 100 ms | 8 × (17 × 10) |
+| Flatten each slice | 8 × 170 |
+| Linear layer | tokens: 8 × 128 |
+| Add CLS token and learned positions | 9 × 128 |
+| 3 transformer blocks | 9 × 128 |
 | Keep CLS | 128 |
 | Linear projection | 1,024 |
 | Normalize to length 1 | z, 1,024 |
@@ -63,7 +63,7 @@ CLIP puts similar images close together because it was trained to match photos w
 - **Each block:** attention and MLP, each with layer norm and a residual connection. Attention allows trading info between tokens, and the MLP processes each token independently.
 - **No causal mask:** nothing is being predicted in time, so every token can see all the others.
 - **No embedding table:** EEG has no vocabulary, so a linear layer replaces the lookup.
-- **Size:** about 0.9 million parameters. Keep it small, because 16,540 examples is little for a transformer.
+- **Size:** about 0.75 million parameters. Keep it small, because 16,540 examples is little for a transformer.
 
 ## Loss
 
@@ -123,9 +123,8 @@ Starting points, not tuned yet:
 | NICE (2023) | 15.6% | 42.8% |
 | MindAlign (2026) | 54.1% | 83.4% |
 | **Lightcone, 80 viewings averaged** | - | - |
-| **Lightcone, single viewing** | - | - |
 
-- The same trained model is used for both Lightcone rows. Averaging 80 viewings isn't possible in live use, so the single-viewing score matters most in practice.
+- The Lightcone score averages 80 viewings per photo, which isn't possible in live use. Expect lower scores from a single viewing.
 - NICE and MindAlign are averages over 10 people, and Lightcone is one person, so the scores aren't directly comparable.
 
 ## Generation
@@ -152,9 +151,9 @@ Keep the data, model size, loss and training the same, and change only how the E
 
 | Token | Cut | Numbers per token | Number of tokens |
 |---|---|---|---|
-| **Moment** | one token per time slice, covering all electrodes | 630 / 1,575 / 3,150 | 25 / 10 / 5 (40 / 100 / 200 ms) |
-| **Place** | one token per electrode, covering the whole second | 250 | 63 |
-| **Both** | one token per electrode per 200 ms slice | 50 | 315 (63 × 5) |
+| **Moment** | one token per time slice, covering all electrodes | 68 / 170 / 340 | 20 / 8 / 4 (40 / 100 / 200 ms) |
+| **Place** | one token per electrode, covering the whole 0.8 s | 80 | 17 |
+| **Both** | one token per electrode per 200 ms slice | 20 | 68 (17 × 4) |
 
 Compare on validation, with 3 seeds each. If the differences are smaller than the spread between seeds, there's no clear winner.
 
