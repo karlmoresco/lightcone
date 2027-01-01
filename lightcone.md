@@ -132,6 +132,8 @@ Starting points, not tuned yet:
 4. Rescale the prediction: `z * avg_norm`.
 5. Generate, and show it next to the real photo.
 
+**Why use average norm, `avg_norm`:** the IP-Adapter expects vectors of CLIP's original length, but `z` and the ready-made `v` both have length 1. Multiplying by the average length brings them back to about the right size without changing their direction, which carries what's in the photo. It's only used for generation, not for training or retrieval. The encoder's own length from before normalizing can't be used, because the loss only trains the direction, so that length is arbitrary.
+
 **Showing results honestly**
 
 - The generator makes good-looking pictures from almost any vector, so the retrieval score is the real evidence, not the pictures.

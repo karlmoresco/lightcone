@@ -2,8 +2,8 @@
 import numpy as np
 import torch
 
-train = torch.load("data/ViT-H-14_features_train.pt", map_location="cpu")
-test = torch.load("data/ViT-H-14_features_test.pt", map_location="cpu")
+train = torch.load("data/clip/ViT-H-14_features_train.pt", map_location="cpu")
+test = torch.load("data/clip/ViT-H-14_features_test.pt", map_location="cpu")
 
 v = train["img_features"].float().numpy()
 test_v = test["img_features"].float().numpy()
