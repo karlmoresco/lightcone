@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+.env
+
+data/
+
+CLAUDE.local.md
+.claude/settings.local.json
