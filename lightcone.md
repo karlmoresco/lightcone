@@ -103,7 +103,7 @@ Starting points, not tuned yet:
 | Dropout | 0.3 |
 | Attention heads | 4 |
 | Temperature ($\tau$) | 0.07 |
-| Epochs | up to 50, stop when validation stops improving |
+| Epochs | up to 50, stop after 10 without a better validation top-5 |
 | Random seeds | 3 for any result that gets reported |
 
 ## Evaluation
@@ -113,13 +113,23 @@ Starting points, not tuned yet:
 - **Top-1:** how often the right photo comes first
 - **Top-5:** how often it's among the first five
 
+- **Validation:** the same task with 165 photos, one per held-out object type, averaged over 10 rounds.
+
 **Scoreboard:**
 | | Top-1 | Top-5 |
 |---|---|---|
 | Guessing | 0.5% | 2.5% |
 | NICE (2023) | 15.6% | 42.8% |
 | MindAlign (2026) | 54.1% | 83.4% |
-| **Lightcone, 80 viewings averaged** | - | - |
+| **Lightcone, 80 viewings averaged** | 22.5% ± 1.5% | 53.7% ± 0.5% |
+
+**Results from first run:**
+```
+seed 0  top-1 23.0%  top-5 54.0%
+seed 1  top-1 20.5%  top-5 53.0%
+seed 2  top-1 24.0%  top-5 54.0%
+mean    top-1 22.5% ± 1.5%  top-5 53.7% ± 0.5%
+```
 
 - The Lightcone score averages 80 viewings per photo, which isn't possible in live use. Expect lower scores from a single viewing.
 - NICE and MindAlign are averages over 10 people, and Lightcone is one person, so the scores aren't directly comparable.
